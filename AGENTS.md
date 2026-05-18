@@ -43,3 +43,30 @@ Entry point: src/roals_app/main.py
 - Every change must be testable on Windows 11.
 - Provide a short README run section for local execution in a venv.
 - If packaging is requested, use PyInstaller with a single-file build (later tasks only).
+
+## Cursor Cloud specific instructions
+
+### Environment
+
+- Python 3.11 is installed via the `deadsnakes` PPA (`python3.11`).
+- The virtualenv lives at `/workspace/.venv` (Python 3.11).
+- PySide6 6.7.2 is the sole runtime dependency.
+- Required system libraries for PySide6/Qt on Linux: `libegl1`, `libgl1`, `libxkbcommon0`, `libxkbcommon-x11-0`, `libxcb-cursor0`, `libxcb-icccm4`, `libxcb-keysyms1`, `libxcb-shape0`, `libxcb-render-util0`, `libdbus-1-3`, `libxcb-xinerama0`.
+
+### Running the app
+
+- **With display** (xvfb): `xvfb-run -a .venv/bin/python -m roals_app`
+- **Headless/offscreen** (for import/unit tests): `QT_QPA_PLATFORM=offscreen .venv/bin/python -m roals_app`
+- The `roals-desktop` console script also works: `xvfb-run -a .venv/bin/roals-desktop`
+- The app is tray-first and does not exit on its own — use `timeout` or Ctrl+C.
+- System tray icons require a desktop environment with tray support. On bare Linux with xvfb, `QSystemTrayIcon.isSystemTrayAvailable()` may return False. The xcb platform still runs the app successfully under xvfb.
+
+### Lint and tests
+
+- No linter or test framework is configured yet. Use `python -m py_compile <file>` for syntax checks.
+- The `tests/` directory exists but is empty (`.gitkeep` only).
+
+### Gotchas
+
+- The project pins `requires-python = ">=3.11,<3.12"` — Python 3.12+ will not work.
+- PySide6's bundled xcb plugin needs `libxkbcommon-x11-0` at runtime; without it the xcb platform plugin fails to load even if `libxcb-cursor0` is present.
